@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINEMA+ -</title>
+<meta name="description" content="Platform streaming film dan video online.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#090b10;color:#fff;font-family:Arial,sans-serif}
+header{background:#11151e;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:900;color:#e50914}
+nav a{color:#ddd;text-decoration:none;margin:0 9px}
+.header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{width:220px}
+input,select,textarea{padding:11px;border-radius:7px;border:1px solid #333;background:#202530;color:#fff;width:100%;margin:6px 0;font:inherit}
+.search,.lang-select{margin:0}
+.lang-select{width:auto;min-width:130px}
+.container{padding:20px 5%;max-width:1500px;margin:auto}
+.hero{padding:48px 30px;border-radius:13px;background:linear-gradient(100deg,#171c29,#303344);margin:20px 0}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 10px}
+.hero p{color:#ccc;max-width:600px;line-height:1.6}
+button{border:0;padding:11px 17px;border-radius:7px;background:#e50914;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#b80710}
+button:disabled{opacity:.6;cursor:not-allowed}
+.btn-secondary{background:#30394b}
+.btn-danger{background:#8b131a;padding:8px 12px}
+.section-title{font-size:21px;margin:28px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:17px}
+.movie{background:#151923;border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.movie:hover{transform:translateY(-4px)}
+.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#252a34;display:block}
+.movie-info{padding:11px}
+.movie-info h3{font-size:14px;margin:0 0 7px;overflow-wrap:anywhere}
+.movie-info small{color:#aaa}
+#status{color:#aeb6c8}
+#admin{display:none;background:#151923;padding:20px;border-radius:10px;margin:25px 0}
+.field-label{display:block;font-size:13px;color:#b8c0d4;margin-top:8px}
+.poster-preview{display:none;width:110px;aspect-ratio:2/3;object-fit:cover;border-radius:7px;margin:8px 0}
+.admin-movie-list{margin-top:20px;border-top:1px solid #30394b;padding-top:15px}
+.admin-movie-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#10141d;padding:10px 14px;border-radius:8px;margin:8px 0}
+.admin-movie-meta{display:flex;flex-direction:column;gap:4px}
+.admin-movie-meta small{color:#9aa3b8}
+#player{display:none;position:fixed;inset:0;background:#000e;z-index:20;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.player-box{background:#151923;width:100%;max-width:900px;max-height:96vh;overflow-y:auto;padding:16px;border-radius:11px}
+.player-box h3{margin:5px 0 14px}
+video{width:100%;max-height:65vh;background:#000;border-radius:7px;display:block}
+.close{float:right;margin:0 0 10px 10px}
+.video-ad{width:100%;min-height:90px;margin:12px 0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#10141d;border:1px dashed #343b4b;border-radius:7px;text-align:center;color:#758098;font-size:12px}
+.video-ad ins,.video-ad iframe,.video-ad img{max-width:100%}
+footer{text-align:center;padding:30px;color:#888;background:#11151e;margin-top:35px}
+.stats-wrap{margin-top:14px;display:flex;justify-content:center}
+#adminToggle{position:fixed;bottom:15px;right:15px;z-index:10;border-radius:50%;width:46px;height:46px;padding:0;font-size:19px}
+#adminStatus{color:#b9c5d8}
+@media(max-width:600px){
+ header{align-items:flex-start}
+ nav{order:3;width:100%}
+ .header-right{width:100%}
+ .search,.lang-select{width:100%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .admin-movie-item{align-items:flex-start;flex-direction:column}
+ .hero{padding:32px 20px}
+ .video-ad{min-height:60px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CINEMA+</div>
+ <nav><a href="#" data-i18n="home">Beranda</a><a href="#movies" data-i18n="movies">Film</a></nav>
+ <div class="header-right">
+  <input id="search" class="search" placeholder="Cari film..." data-i18n-placeholder="search">
+  <select id="langSelect" class="lang-select" aria-label="Language">
+   <option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 English</option>
+   <option value="ms">🇲🇾 Melayu</option><option value="ja">🇯🇵 日本語</option>
+   <option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option>
+   <option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option>
+  </select>
+ </div>
+</header>
+
+<main class="container">
+ <section class="hero">
+  <h1 data-i18n="heroTitle">Streaming Film Favoritmu</h1>
+  <p data-i18n="heroDesc">Nikmati koleksi film dan video pilihan dengan pengalaman menonton yang nyaman di berbagai perangkat.</p>
+  <button onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})" data-i18n="explore">Jelajahi Film</button>
+ </section>
+
+ <h2 class="section-title" data-i18n="featured">Film Unggulan</h2>
+ <div class="grid" id="featured"></div>
+
+ <section id="movies">
+  <h2 class="section-title" data-i18n="allMovies">Semua Film</h2>
+  <div class="grid" id="movieList"></div>
+  <p id="status">Memuat film...</p>
+ </section>
+
+ <section id="admin">
+  <h2 data-i18n="admin">Panel Administrator</h2>
+  <div id="loginForm">
+   <h3 data-i18n="login">Login Admin</h3>
+   <input id="email" type="email" placeholder="Email admin">
+   <input id="password" type="password" placeholder="Password">
+   <button onclick="loginAdmin()" data-i18n="loginBtn">Login</button>
+  </div>
+  <div id="addForm" style="display:none">
+   <h3 data-i18n="addMovie">Tambah Film Baru</h3>
+   <input id="title" placeholder="Judul film">
+   <textarea id="description" placeholder="Deskripsi film"></textarea>
+   <input id="year" type="number" placeholder="Tahun">
+   <label class="field-label" for="posterFile" data-i18n="posterLabel">Pilih gambar poster</label>
+   <input id="posterFile" type="file" accept="image/*">
+   <img id="posterPreview" class="poster-preview" alt="Preview poster">
+   <input id="videoUrl" type="url" placeholder="URL video MP4 (https://...)">
+   <label><input id="featuredCheck" type="checkbox" style="width:auto"> <span data-i18n="featuredCheck">Film unggulan</span></label>
+   <br><br>
+   <button id="saveBtn" onclick="addMovie()" data-i18n="save">Simpan Film</button>
+   <button class="btn-secondary" onclick="logoutAdmin()" data-i18n="logout">Logout</button>
+   <div class="admin-movie-list"><h3 data-i18n="manage">Kelola Film</h3><div id="adminMovieList"></div></div>
+  </div>
+  <p id="adminStatus"></p>
+ </section>
+</main>
+
+<footer>
+ <h2>CINEMA+</h2>
+ <p data-i18n="footer">Platform streaming film dan video online.</p>
+ <small>© 2026 CINEMA+. All Rights Reserved.</small>
+ <div class="stats-wrap"><div id="histats_counter"></div></div>
+</footer>
+
+<!-- PEMUTAR VIDEO DAN DUA SLOT IKLAN -->
+<div id="player" aria-modal="true" role="dialog">
+ <div class="player-box">
+  <button class="close" onclick="closePlayer()" data-i18n="close">Tutup ✕</button>
+  <h3 id="playerTitle">Memutar Video</h3>
+
+  <!-- IKLAN NATIVE BANNER ATAS: tempel kode iklan dari penyedia iklan di bawah ini -->
+  <div class="video-ad" id="videoAdTop">
+   <script>
+    atOptions = {
+      'key' : '1a4dfc6b369b019069bd378f77d656c0',
+      'format' : 'iframe',
+      'height' : 50,
+      'width' : 320,
+      'params' : {}
+    };
+   </script>
+   <script data-cfasync="false" src="https://dcengg.org/22/1a4dfc6b369b019069bd378f77d656c0"></script>
+  </div>
+
+  <video id="video" controls playsinline preload="metadata">
+   Browser Anda tidak mendukung pemutar video.
+  </video>
+
+  <!-- IKLAN BANNER BAWAH VIDEO -->
+  <div class="video-ad" id="videoAdBottom" style="width:100%;max-width:300px;min-height:250px;margin:12px auto;background:transparent;border:0;">
+   <script data-cfasync="false" async type="text/javascript" src="//yg.puceronplouky.com/tmRY0QBP5iGr/137861"></script>
+  </div>
+
+  <p id="playerDescription"></p>
+ </div>
+</div>
+<button id="adminToggle" onclick="toggleAdmin()" aria-label="Admin">⚙</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+/* Konfigurasi Firebase proyek CINEMA+ */
+const firebaseConfig = {
+ apiKey: "AIzaSyCRLsUubgVtORoxtRXkHvftOLUAjrYfykA",
+ authDomain: "videos-8c271.firebaseapp.com",
+ projectId: "videos-8c271",
+ storageBucket: "videos-8c271.firebasestorage.app",
+ messagingSenderId: "114410080943",
+ appId: "1:114410080943:web:4ebc7c87612a1bae4c625a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const words = {
+ id:{home:"Beranda",movies:"Film",search:"Cari film...",heroTitle:"Streaming Film Favoritmu",heroDesc:"Nikmati koleksi film dan video pilihan dengan pengalaman menonton yang nyaman di berbagai perangkat.",explore:"Jelajahi Film",featured:"Film Unggulan",allMovies:"Semua Film",loading:"Memuat film...",none:"Belum ada film yang tersedia.",admin:"Panel Administrator",login:"Login Admin",loginBtn:"Login",addMovie:"Tambah Film Baru",posterLabel:"Pilih gambar poster",featuredCheck:"Film unggulan",save:"Simpan Film",logout:"Logout",manage:"Kelola Film",close:"Tutup ✕",footer:"Platform streaming film dan video online.",delete:"Hapus",empty:"Belum ada film tersimpan.",playing:"Memutar Video",found:n=>`${n} film ditemukan`},
+ en:{home:"Home",movies:"Movies",search:"Search movies...",heroTitle:"Stream Your Favorite Movies",heroDesc:"Enjoy curated movies and videos across your devices.",explore:"Explore Movies",featured:"Featured Movies",allMovies:"All Movies",loading:"Loading movies...",none:"No movies available yet.",admin:"Administrator Panel",login:"Admin Login",loginBtn:"Login",addMovie:"Add New Movie",posterLabel:"Choose poster image",featuredCheck:"Featured movie",save:"Save Movie",logout:"Logout",manage:"Manage Movies",close:"Close ✕",footer:"Online movie and video streaming platform.",delete:"Delete",empty:"No movies saved yet.",playing:"Playing Video",found:n=>`${n} movies found`},
+ ms:{home:"Utama",movies:"Filem",search:"Cari filem...",heroTitle:"Strim Filem Kegemaran Anda",heroDesc:"Nikmati filem dan video pilihan pada peranti anda.",explore:"Terokai Filem",featured:"Filem Pilihan",allMovies:"Semua Filem",loading:"Memuatkan filem...",none:"Tiada filem tersedia.",admin:"Panel Pentadbir",login:"Log Masuk Admin",loginBtn:"Log Masuk",addMovie:"Tambah Filem Baharu",posterLabel:"Pilih gambar poster",featuredCheck:"Filem pilihan",save:"Simpan Filem",logout:"Log Keluar",manage:"Urus Filem",close:"Tutup ✕",footer:"Platform penstriman filem dan video.",delete:"Padam",empty:"Tiada filem disimpan.",playing:"Memainkan Video",found:n=>`${n} filem ditemui`},
+ ja:{home:"ホーム",movies:"映画",search:"映画を検索...",heroTitle:"お気に入りの映画をストリーミング",heroDesc:"映画や動画をさまざまなデバイスでお楽しみください。",explore:"映画を探す",featured:"注目の映画",allMovies:"すべての映画",loading:"読み込み中...",none:"映画はまだありません。",admin:"管理者パネル",login:"管理者ログイン",loginBtn:"ログイン",addMovie:"映画を追加",posterLabel:"ポスター画像を選択",featuredCheck:"注目の映画",save:"保存",logout:"ログアウト",manage:"映画を管理",close:"閉じる ✕",footer:"オンライン動画ストリーミング。",delete:"削除",empty:"保存された映画はありません。",playing:"動画を再生中",found:n=>`${n}件の映画`},
+ ko:{home:"홈",movies:"영화",search:"영화 검색...",heroTitle:"좋아하는 영화를 스트리밍하세요",heroDesc:"다양한 기기에서 영화와 영상을 즐기세요.",explore:"영화 둘러보기",featured:"추천 영화",allMovies:"모든 영화",loading:"불러오는 중...",none:"등록된 영화가 없습니다.",admin:"관리자 패널",login:"관리자 로그인",loginBtn:"로그인",addMovie:"새 영화 추가",posterLabel:"포스터 선택",featuredCheck:"추천 영화",save:"저장",logout:"로그아웃",manage:"영화 관리",close:"닫기 ✕",footer:"온라인 영화 스트리밍 플랫폼.",delete:"삭제",empty:"저장된 영화가 없습니다.",playing:"영상 재생 중",found:n=>`${n}편의 영화`},
+ es:{home:"Inicio",movies:"Películas",search:"Buscar películas...",heroTitle:"Mira Tus Películas Favoritas",heroDesc:"Disfruta de películas y videos en cualquier dispositivo.",explore:"Explorar películas",featured:"Destacadas",allMovies:"Todas las películas",loading:"Cargando...",none:"Aún no hay películas.",admin:"Panel de administrador",login:"Acceso admin",loginBtn:"Entrar",addMovie:"Agregar película",posterLabel:"Elegir póster",featuredCheck:"Destacada",save:"Guardar",logout:"Salir",manage:"Administrar películas",close:"Cerrar ✕",footer:"Plataforma de streaming.",delete:"Eliminar",empty:"No hay películas guardadas.",playing:"Reproduciendo",found:n=>`${n} películas encontradas`},
+ fr:{home:"Accueil",movies:"Films",search:"Rechercher un film...",heroTitle:"Regardez vos films préférés",heroDesc:"Profitez de films et vidéos sur tous vos appareils.",explore:"Découvrir",featured:"À la une",allMovies:"Tous les films",loading:"Chargement...",none:"Aucun film disponible.",admin:"Panneau administrateur",login:"Connexion admin",loginBtn:"Connexion",addMovie:"Ajouter un film",posterLabel:"Choisir une affiche",featuredCheck:"À la une",save:"Enregistrer",logout:"Déconnexion",manage:"Gérer les films",close:"Fermer ✕",footer:"Plateforme de streaming.",delete:"Supprimer",empty:"Aucun film enregistré.",playing:"Lecture vidéo",found:n=>`${n} films trouvés`},
+ ar:{home:"الرئيسية",movies:"الأفلام",search:"ابحث عن فيلم...",heroTitle:"شاهد أفلامك المفضلة",heroDesc:"استمتع بالأفلام والفيديو على أجهزتك.",explore:"استكشف الأفلام",featured:"أفلام مميزة",allMovies:"جميع الأفلام",loading:"جار التحميل...",none:"لا توجد أفلام متاحة.",admin:"لوحة المشرف",login:"دخول المشرف",loginBtn:"دخول",addMovie:"إضافة فيلم",posterLabel:"اختر صورة الملصق",featuredCheck:"فيلم مميز",save:"حفظ الفيلم",logout:"خروج",manage:"إدارة الأفلام",close:"إغلاق ✕",footer:"منصة بث الأفلام والفيديو.",delete:"حذف",empty:"لا توجد أفلام محفوظة.",playing:"جاري تشغيل الفيديو",found:n=>`تم العثور على ${n} فيلم`}
+};
+
+let lang = localStorage.getItem("cinema_lang") || "id";
+if(!words[lang]) lang = "id";
+let movies = [];
+let posterData = "";
+const $ = id => document.getElementById(id);
+const tr = key => words[lang][key] ?? words.id[key] ?? key;
+
+function applyLanguage(next){
+ lang = words[next] ? next : "id";
+ localStorage.setItem("cinema_lang",lang);
+ document.documentElement.lang = lang;
+ document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+ $("langSelect").value = lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.dataset.i18n;
+  if(typeof tr(key)==="string") el.textContent=tr(key);
+ });
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+  el.placeholder=tr(el.dataset.i18nPlaceholder);
+ });
+ renderMovies();
+}
+$("langSelect").addEventListener("change",e=>applyLanguage(e.target.value));
+
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function safePoster(value=""){
+ return /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(value) || /^https:\/\//i.test(value) ? value : "";
+}
+function renderCard(m){
+ const title=escapeHTML(m.title || "Untitled");
+ const poster=escapeHTML(safePoster(m.poster || ""));
+ return `<article class="movie" data-id="${escapeHTML(m.id)}">
+  <img src="${poster || "https://placehold.co/300x450?text=No+Poster"}" alt="${title}" loading="lazy">
+  <div class="movie-info"><h3>${title}</h3><small>${escapeHTML(m.year || "")}</small></div>
+ </article>`;
+}
+function renderAdmin(){
+ const box=$("adminMovieList");
+ if(!movies.length){box.textContent=tr("empty");return;}
+ box.innerHTML=movies.map(m=>`<div class="admin-movie-item">
+  <div class="admin-movie-meta"><strong>${escapeHTML(m.title || "Untitled")}</strong><small>${escapeHTML(m.year || "")}${m.featured?" · ★":""}</small></div>
+  <button class="btn-danger" data-delete-id="${escapeHTML(m.id)}">${escapeHTML(tr("delete"))}</button>
+ </div>`).join("");
+}
+function renderMovies(){
+ const query=$("search").value.trim().toLowerCase();
+ const filtered=movies.filter(m=>(m.title || "").toLowerCase().includes(query));
+ $("movieList").innerHTML=filtered.map(renderCard).join("");
+ $("featured").innerHTML=movies.filter(m=>m.featured).map(renderCard).join("");
+ $("status").textContent=filtered.length ? tr("found")(filtered.length) : tr("none");
+ renderAdmin();
+}
+async function loadMovies(){
+ $("status").textContent=tr("loading");
+ try{
+  const snap=await getDocs(collection(db,"movies"));
+  movies=snap.docs.map(d=>({id:d.id,...d.data()}));
+  movies.sort((a,b)=>(b.createdAt?.seconds || 0)-(a.createdAt?.seconds || 0));
+  renderMovies();
+ }catch(err){
+  $("status").textContent="Gagal memuat film: "+err.message;
+ }
+}
+function openMovie(id){
+ const movie=movies.find(m=>m.id===id);
+ if(!movie)return;
+ const video=$("video");
+ video.pause();
+ video.src=movie.videoUrl;
+ video.load();
+ $("playerTitle").textContent=movie.title || tr("playing");
+ $("playerDescription").textContent=movie.description || "";
+ $("player").style.display="flex";
+}
+window.closePlayer=()=>{
+ const video=$("video");
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
+ $("player").style.display="none";
+};
+$("player").addEventListener("click",e=>{if(e.target===$("player"))closePlayer();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape" && $("player").style.display==="flex")closePlayer();});
+$("search").addEventListener("input",renderMovies);
+
+document.addEventListener("click",async e=>{
+ const deleteButton=e.target.closest("[data-delete-id]");
+ if(deleteButton){
+  const id=deleteButton.dataset.deleteId;
+  const movie=movies.find(m=>m.id===id);
+  if(!confirm(`Hapus "${movie?.title || "video ini"}"?`))return;
+  deleteButton.disabled=true;
+  try{
+   await deleteDoc(doc(db,"movies",id));
+   movies=movies.filter(m=>m.id!==id);
+   renderMovies();
+   $("adminStatus").textContent="Film berhasil dihapus.";
+  }catch(err){
+   alert("Gagal menghapus: "+err.message);
+   deleteButton.disabled=false;
+  }
+  return;
+ }
+ const card=e.target.closest(".movie");
+ if(card)openMovie(card.dataset.id);
+});
+
+window.toggleAdmin=()=>{$("admin").style.display=$("admin").style.display==="block"?"none":"block";};
+window.loginAdmin=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  $("adminStatus").textContent="Login berhasil.";
+ }catch(err){$("adminStatus").textContent="Login gagal: "+err.message;}
+};
+window.logoutAdmin=async()=>{
+ try{await signOut(auth);$("adminStatus").textContent="Berhasil logout.";}
+ catch(err){$("adminStatus").textContent=err.message;}
+};
+onAuthStateChanged(auth,user=>{
+ $("loginForm").style.display=user?"none":"block";
+ $("addForm").style.display=user?"block":"none";
+ if(user)renderAdmin();
+});
+
+$("posterFile").addEventListener("change",()=>{
+ const file=$("posterFile").files?.[0];
+ posterData="";
+ $("posterPreview").style.display="none";
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Pilih file gambar yang valid.");$("posterFile").value="";return;}
+ if(file.size>5*1024*1024){alert("Ukuran gambar maksimal 5 MB.");$("posterFile").value="";return;}
+ const reader=new FileReader();
+ reader.onerror=()=>alert("Gagal membaca gambar.");
+ reader.onload=()=>{
+  const img=new Image();
+  img.onerror=()=>alert("File gambar tidak dapat diproses.");
+  img.onload=()=>{
+   const maxW=420, scale=Math.min(1,maxW/img.width);
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   posterData=canvas.toDataURL("image/jpeg",0.62);
+   if(posterData.length>900000){
+    alert("Gambar masih terlalu besar untuk disimpan di Firestore. Gunakan gambar yang lebih kecil.");
+    posterData="";
+    $("posterFile").value="";
+    return;
+   }
+   $("posterPreview").src=posterData;
+   $("posterPreview").style.display="block";
+  };
+  img.src=String(reader.result);
+ };
+ reader.readAsDataURL(file);
+});
+
+window.addMovie=async()=>{
+ const title=$("title").value.trim();
+ const videoUrl=$("videoUrl").value.trim();
+ if(!title || !posterData || !videoUrl){alert("Judul, poster, dan URL video wajib diisi.");return;}
+ let parsed;
+ try{parsed=new URL(videoUrl);}catch{alert("URL video tidak valid.");return;}
+ if(parsed.protocol!=="https:"){alert("Gunakan URL video HTTPS.");return;}
+ const btn=$("saveBtn");
+ btn.disabled=true;btn.textContent="Menyimpan...";
+ try{
+  await addDoc(collection(db,"movies"),{
+   title,
+   description:$("description").value.trim(),
+   year:Number($("year").value)||new Date().getFullYear(),
+   poster:posterData,
+   videoUrl:parsed.href,
+   featured:$("featuredCheck").checked,
+   createdAt:serverTimestamp()
+  });
+  alert("Film berhasil ditambahkan!");
+  ["title","description","year","videoUrl"].forEach(id=>$(id).value="");
+  $("posterFile").value="";$("posterPreview").removeAttribute("src");$("posterPreview").style.display="none";
+  posterData="";$("featuredCheck").checked=false;
+  $("adminStatus").textContent="Film berhasil ditambahkan.";
+  await loadMovies();
+ }catch(err){alert("Gagal menyimpan: "+err.message);}
+ finally{btn.disabled=false;btn.textContent=tr("save");}
+};
+
+applyLanguage(lang);
+loadMovies();
+</script>
+
+<!-- Histats visitor counter -->
+<script>
+var _Hasync=_Hasync||[];
+_Hasync.push(['Histats.start','1,4717968,4,6,200,40,00010001']);
+_Hasync.push(['Histats.fasi','1']);
+_Hasync.push(['Histats.track_hits','']);
+(function(){
+ var hs=document.createElement('script');hs.type='text/javascript';hs.async=true;
+ hs.src='//s10.histats.com/js15_as.js';
+ (document.getElementsByTagName('head')[0]||document.getElementsByTagName('body')[0]).appendChild(hs);
+})();
+</script>
+<noscript><a href="/" target="_blank" rel="noopener"><img src="//sstatic1.histats.com/0.gif?4717968&101" alt="Histats counter"></a></noscript>
+</body>
+</html>
